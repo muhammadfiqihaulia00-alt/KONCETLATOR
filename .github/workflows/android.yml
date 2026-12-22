@@ -58,13 +58,39 @@ jobs:
           chmod +x gradlew
           ./gradlew --no-daemon assembleDebug
 
-      - name: Verify APK package and native libraries
+      - name: Verify APK package, runtime assets, and native libraries
         working-directory: runtime-source
         run: |
+          set -euo pipefail
           APK="app/build/outputs/apk/debug/app-debug.apk"
           test -s "$APK"
-          "$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -n 1)/aapt" dump badging "$APK" | grep -E "package: name='com.koncetlator.app'|application-label:'KONCETLATOR'"
-          unzip -l "$APK" | grep -E 'lib/arm64-v8a/.*\\.so' | head -n 20
+          unzip -tq "$APK"
+          BADGING="$("$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -n 1)/aapt" dump badging "$APK")"
+          echo "$BADGING" | grep -F "package: name='com.koncetlator.app' versionCode='35' versionName='0.3.0'"
+          echo "$BADGING" | grep -F "application-label:'KONCETLATOR'"
+          APK_LIST="$(unzip -Z1 "$APK")"
+          for entry in \
+            "lib/arm64-v8a/libwinlator.so" \
+            "lib/arm64-v8a/libvirglrenderer.so" \
+            "lib/arm64-v8a/libvortekrenderer.so" \
+            "assets/box64/box64-0.4.4.tzst" \
+            "assets/rootfs.tzst" \
+            "assets/rootfs_patches.tzst" \
+            "assets/dxwrapper/dxvk-2.4.1.tzst" \
+            "assets/graphics_driver/turnip-26.2.0.tzst" \
+            "assets/graphics_driver/virgl-23.1.9.tzst"; do
+            echo "$APK_LIST" | grep -Fx "$entry" >/dev/null || { echo "Missing required runtime asset: $entry"; exit 1; }
+            echo "Verified: $entry"
+          done
+          echo "$APK_LIST" | grep -E '^lib/arm64-v8a/[^/]+\\.so
+      - name: Upload runtime APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: KONCETLATOR-runtime-v0.3.0-debug
+          path: runtime-source/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 30
+ | sort
 
       - name: Upload runtime APK
         uses: actions/upload-artifact@v4
