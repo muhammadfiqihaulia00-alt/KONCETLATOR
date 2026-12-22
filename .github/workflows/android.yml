@@ -30,12 +30,11 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: Set up Android SDK, NDK and CMake
-        uses: android-actions/setup-android@v3
-
-      - name: Install native build toolchains
+      - name: Install Android SDK packages and native toolchains
         run: |
-          sdkmanager "ndk;24.0.8215888" "cmake;3.22.1"
+          echo "$ANDROID_HOME/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
+          yes | sdkmanager --licenses >/dev/null
+          sdkmanager --install "platforms;android-35" "build-tools;35.0.0" "ndk;24.0.8215888" "cmake;3.22.1"
 
       - name: Brand the upstream app as KONCETLATOR
         working-directory: runtime-source
