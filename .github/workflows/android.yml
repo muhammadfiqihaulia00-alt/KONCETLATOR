@@ -43,7 +43,7 @@ jobs:
           sed -i "s/applicationId 'com.winlator'/applicationId 'com.koncetlator.app'/" app/build.gradle
           sed -i 's/versionCode 34/versionCode 35/' app/build.gradle
           sed -i 's/versionName "11.3"/versionName "0.3.0"/' app/build.gradle
-          sed -i 's/<string name="app_name">Winlator<\\//<string name="app_name">KONCETLATOR<\\//' app/src/main/res/values/strings.xml
+          python3 -c "from pathlib import Path; p=Path('app/src/main/res/values/strings.xml'); s=p.read_text(); p.write_text(s.replace('<string name=\\\"app_name\\\">Winlator</string>', '<string name=\\\"app_name\\\">KONCETLATOR</string>', 1))"
           grep -q "applicationId 'com.koncetlator.app'" app/build.gradle
           grep -q 'name="app_name">KONCETLATOR' app/src/main/res/values/strings.xml
 
