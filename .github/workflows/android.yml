@@ -60,37 +60,33 @@ jobs:
 
       - name: Verify APK package, runtime assets, and native libraries
         working-directory: runtime-source
+        shell: bash
         run: |
           set -euo pipefail
           APK="app/build/outputs/apk/debug/app-debug.apk"
           test -s "$APK"
           unzip -tq "$APK"
-          BADGING="$("$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -n 1)/aapt" dump badging "$APK")"
-          echo "$BADGING" | grep -F "package: name='com.koncetlator.app' versionCode='35' versionName='0.3.0'"
-          echo "$BADGING" | grep -F "application-label:'KONCETLATOR'"
+          BUILD_TOOLS="$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -n 1)"
+          BADGING="$("$ANDROID_HOME/build-tools/$BUILD_TOOLS/aapt" dump badging "$APK")"
+          grep -F "package: name='com.koncetlator.app' versionCode='35' versionName='0.3.0'" <<< "$BADGING"
+          grep -F "application-label:'KONCETLATOR'" <<< "$BADGING"
           APK_LIST="$(unzip -Z1 "$APK")"
-          for entry in \
-            "lib/arm64-v8a/libwinlator.so" \
-            "lib/arm64-v8a/libvirglrenderer.so" \
-            "lib/arm64-v8a/libvortekrenderer.so" \
-            "assets/box64/box64-0.4.4.tzst" \
-            "assets/rootfs.tzst" \
-            "assets/rootfs_patches.tzst" \
-            "assets/dxwrapper/dxvk-2.4.1.tzst" \
-            "assets/graphics_driver/turnip-26.2.0.tzst" \
-            "assets/graphics_driver/virgl-23.1.9.tzst"; do
-            echo "$APK_LIST" | grep -Fx "$entry" >/dev/null || { echo "Missing required runtime asset: $entry"; exit 1; }
+          required_assets=(
+            "lib/arm64-v8a/libwinlator.so"
+            "lib/arm64-v8a/libvirglrenderer.so"
+            "lib/arm64-v8a/libvortekrenderer.so"
+            "assets/box64/box64-0.4.4.tzst"
+            "assets/rootfs.tzst"
+            "assets/rootfs_patches.tzst"
+            "assets/dxwrapper/dxvk-2.4.1.tzst"
+            "assets/graphics_driver/turnip-26.2.0.tzst"
+            "assets/graphics_driver/virgl-23.1.9.tzst"
+          )
+          for entry in "${required_assets[@]}"; do
+            grep -Fxq "$entry" <<< "$APK_LIST" || { echo "Missing required runtime asset: $entry"; exit 1; }
             echo "Verified: $entry"
           done
-          echo "$APK_LIST" | grep -E '^lib/arm64-v8a/[^/]+\\.so
-      - name: Upload runtime APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: KONCETLATOR-runtime-v0.3.0-debug
-          path: runtime-source/app/build/outputs/apk/debug/app-debug.apk
-          if-no-files-found: error
-          retention-days: 30
- | sort
+          echo "$APK_LIST" | grep -E '^lib/arm64-v8a/[^/]+[.]so$' | sort
 
       - name: Upload runtime APK
         uses: actions/upload-artifact@v4
