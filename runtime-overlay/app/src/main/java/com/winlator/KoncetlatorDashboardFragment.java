@@ -89,19 +89,36 @@ public class KoncetlatorDashboardFragment extends Fragment {
         }
 
         @JavascriptInterface
-        public void createContainer(String name, String resolution) {
+        public void createContainer(String configJson) {
             try {
-                JSONObject data = new JSONObject();
-                data.put("name", name);
-                data.put("screenSize", resolution);
+                JSONObject data = new JSONObject(configJson);
+                if (data.optString("name").trim().isEmpty()) {
+                    message("Nama container wajib diisi.");
+                    return;
+                }
+                if (!data.has("screenSize")) data.put("screenSize", Container.DEFAULT_SCREEN_SIZE);
+                if (!data.has("graphicsDriver")) data.put("graphicsDriver", "vortek,gladio");
+                if (!data.has("dxwrapper")) data.put("dxwrapper", Container.DEFAULT_DXWRAPPER);
+                if (!data.has("audioDriver")) data.put("audioDriver", Container.DEFAULT_AUDIO_DRIVER);
+                if (!data.has("box64Preset")) data.put("box64Preset", com.winlator.box64.Box64Preset.DEFAULT);
+                if (!data.has("startupSelection")) data.put("startupSelection", Container.STARTUP_SELECTION_ESSENTIAL);
                 manager.createContainerAsync(data, container -> {
-                    if (container == null) message("Container gagal dibuat. Periksa instalasi runtime dan ruang penyimpanan.");
-                    else message("Container " + container.getName() + " berhasil dibuat.");
+                    if (container == null) message("Container gagal dibuat. Periksa rootfs dan ruang penyimpanan.");
+                    else message("Container " + container.getName() + " berhasil dibuat dengan konfigurasi pilihan.");
                     refreshPage();
                 });
             } catch (Exception e) {
                 message("Gagal membuat container: " + e.getMessage());
             }
+        }
+
+        @JavascriptInterface
+        public void editContainer(int id) {
+            requireActivity().runOnUiThread(() -> {
+                Container c = manager.getContainerById(id);
+                if (c == null) { message("Container tidak ditemukan."); return; }
+                ((MainActivity) requireActivity()).showFragment(new ContainerDetailFragment(id));
+            });
         }
 
         @JavascriptInterface
