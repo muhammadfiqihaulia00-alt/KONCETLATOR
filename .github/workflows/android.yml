@@ -58,7 +58,7 @@ jobs:
           mkdir -p app/src/main/assets app/src/main/java/com/winlator app/src/main/res/drawable
           cp ../app/src/main/assets/koncetlator-dashboard.html app/src/main/assets/
           cp ../runtime-overlay/app/src/main/java/com/winlator/KoncetlatorDashboardFragment.java app/src/main/java/com/winlator/
-          cp ../runtime-overlay/app/src/main/res/drawable/ic_launcher_foreground.xml app/src/main/res/drawable/
+          cp ../runtime-overlay/app/src/main/res/drawable/ic_launcher_foreground.xml app/src/main/res/drawable/\n          cp ../runtime-overlay/app/src/main/res/layout/main_menu_header.xml app/src/main/res/layout/
           python3 - <<'PY'
           from pathlib import Path
           p = Path("app/src/main/java/com/winlator/MainActivity.java")
@@ -76,7 +76,7 @@ jobs:
           p.write_text(s[:start] + block + s[end:])
           PY
           grep -q 'new KoncetlatorDashboardFragment()' app/src/main/java/com/winlator/MainActivity.java
-          grep -q '#A78BFA' app/src/main/res/drawable/ic_launcher_foreground.xml
+          grep -q '#A78BFA' app/src/main/res/drawable/ic_launcher_foreground.xml\n          grep -q 'KONCETLATOR' app/src/main/res/layout/main_menu_header.xml
           test -s app/src/main/assets/koncetlator-dashboard.html
           test -s app/src/main/java/com/winlator/KoncetlatorDashboardFragment.java
 
