@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="124dp"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingStart="20dp"
+    android:paddingEnd="16dp"
+    android:background="#10182B">
+    <ImageView
+        android:layout_width="58dp"
+        android:layout_height="58dp"
+        android:contentDescription="KONCETLATOR"
+        android:src="@drawable/ic_launcher_foreground" />
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="14dp"
+        android:text="KONCETLATOR"
+        android:textColor="#F2F7FF"
+        android:textSize="22sp"
+        android:textStyle="bold"
+        android:letterSpacing="0.04" />
+</LinearLayout>
