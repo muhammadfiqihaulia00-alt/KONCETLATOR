@@ -77,7 +77,8 @@ jobs:
           p.write_text(s[:start] + block + s[end:])
           PY
           grep -q 'new KoncetlatorDashboardFragment()' app/src/main/java/com/winlator/MainActivity.java
-          grep -q '#A78BFA' app/src/main/res/drawable/ic_launcher_foreground.xml\n          grep -q 'KONCETLATOR' app/src/main/res/layout/main_menu_header.xml
+          grep -q '#A78BFA' app/src/main/res/drawable/ic_launcher_foreground.xml
+          grep -q 'KONCETLATOR' app/src/main/res/layout/main_menu_header.xml
           test -s app/src/main/assets/koncetlator-dashboard.html
           test -s app/src/main/java/com/winlator/KoncetlatorDashboardFragment.java
 
