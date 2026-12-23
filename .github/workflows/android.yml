@@ -55,7 +55,7 @@ jobs:
       - name: Integrate KONCETLATOR dashboard with native runtime
         working-directory: runtime-source
         run: |
-          mkdir -p app/src/main/assets app/src/main/java/com/winlator app/src/main/res/drawable
+          mkdir -p app/src/main/assets app/src/main/java/com/winlator app/src/main/res/drawable app/src/main/res/layout
           cp ../app/src/main/assets/koncetlator-dashboard.html app/src/main/assets/
           cp ../runtime-overlay/app/src/main/java/com/winlator/KoncetlatorDashboardFragment.java app/src/main/java/com/winlator/
           cp ../runtime-overlay/app/src/main/res/drawable/ic_launcher_foreground.xml app/src/main/res/drawable/\n          cp ../runtime-overlay/app/src/main/res/layout/main_menu_header.xml app/src/main/res/layout/
