@@ -52,6 +52,32 @@ jobs:
           grep -q "applicationId 'com.koncetlator.app'" app/build.gradle
           grep -q 'name="app_name">KONCETLATOR' app/src/main/res/values/strings.xml
 
+      - name: Integrate KONCETLATOR dashboard with native runtime
+        working-directory: runtime-source
+        run: |
+          mkdir -p app/src/main/assets app/src/main/java/com/winlator
+          cp ../app/src/main/assets/koncetlator-dashboard.html app/src/main/assets/
+          cp ../runtime-overlay/app/src/main/java/com/winlator/KoncetlatorDashboardFragment.java app/src/main/java/com/winlator/
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("app/src/main/java/com/winlator/MainActivity.java")
+          s = p.read_text()
+          old = '''            case R.id.menu_item_containers:
+                preferences.edit().putBoolean("show_shortcuts_first", false).apply();
+                showFragment(new ContainersFragment());
+                break;'''
+          new = '''            case R.id.menu_item_containers:
+                preferences.edit().putBoolean("show_shortcuts_first", false).apply();
+                showFragment(new KoncetlatorDashboardFragment());
+                break;'''
+          if old not in s:
+              raise SystemExit("Could not find the container navigation hook; refusing to build an unintegrated dashboard.")
+          p.write_text(s.replace(old, new, 1))
+          PY
+          grep -q 'new KoncetlatorDashboardFragment()' app/src/main/java/com/winlator/MainActivity.java
+          test -s app/src/main/assets/koncetlator-dashboard.html
+          test -s app/src/main/java/com/winlator/KoncetlatorDashboardFragment.java
+
       - name: Build complete Android runtime
         working-directory: runtime-source
         run: |
