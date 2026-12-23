@@ -58,7 +58,8 @@ jobs:
           mkdir -p app/src/main/assets app/src/main/java/com/winlator app/src/main/res/drawable app/src/main/res/layout
           cp ../app/src/main/assets/koncetlator-dashboard.html app/src/main/assets/
           cp ../runtime-overlay/app/src/main/java/com/winlator/KoncetlatorDashboardFragment.java app/src/main/java/com/winlator/
-          cp ../runtime-overlay/app/src/main/res/drawable/ic_launcher_foreground.xml app/src/main/res/drawable/\n          cp ../runtime-overlay/app/src/main/res/layout/main_menu_header.xml app/src/main/res/layout/
+          cp ../runtime-overlay/app/src/main/res/drawable/ic_launcher_foreground.xml app/src/main/res/drawable/
+          cp ../runtime-overlay/app/src/main/res/layout/main_menu_header.xml app/src/main/res/layout/
           python3 - <<'PY'
           from pathlib import Path
           p = Path("app/src/main/java/com/winlator/MainActivity.java")
